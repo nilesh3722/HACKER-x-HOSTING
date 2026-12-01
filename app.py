@@ -140,6 +140,10 @@ def add_security_headers(response):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     return response
 
+@app.route("/api/ping", methods=["GET"])
+def railway_healthcheck():
+    return jsonify({"status": "ok"}), 200
+
 @app.context_processor
 def inject_theme():
     return {"theme_color": get_theme_color()}
