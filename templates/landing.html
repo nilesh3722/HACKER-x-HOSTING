@@ -1,16 +1,20 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3f4f6">
 <title>{{ site_name }}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-/* 🎨 WHITE THEME VARIABLES */
 :root{
     --bg:#f3f4f6;
-    --panel:#ffffff;
+    --panel:#fff;
     --panel2:#f8fafc;
     --line:#e5e7eb;
     --blue:#38bdf8;
@@ -19,12 +23,16 @@
     --dark:#1a1a1a;
 }
 
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
+
 body{
     margin:0;
     min-height:100vh;
-    background:radial-gradient(ellipse at 50% 0%,#e0f2fe 0,transparent 50%),radial-gradient(ellipse at 100% 100%,#e0e7ff 0,transparent 40%),var(--bg);
+    background:
+      radial-gradient(ellipse at 50% 0%,#e0f2fe 0,transparent 50%),
+      radial-gradient(ellipse at 100% 100%,#e0e7ff 0,transparent 40%),
+      var(--bg);
     color:var(--dark);
     font-family:Manrope,Arial,sans-serif;
     display:grid;
@@ -33,14 +41,15 @@ body{
     overflow-x:hidden;
 }
 
-/* Subtle Grid Background */
 body:before{
     content:"";
     position:fixed;
     inset:0;
     pointer-events:none;
     opacity:.4;
-    background-image:linear-gradient(#00000005 1px,transparent 1px),linear-gradient(90deg,#00000005 1px,transparent 1px);
+    background-image:
+      linear-gradient(#00000005 1px,transparent 1px),
+      linear-gradient(90deg,#00000005 1px,transparent 1px);
     background-size:42px 42px;
     mask-image:linear-gradient(to bottom,black,transparent 80%);
 }
@@ -64,46 +73,62 @@ body:before{
     display:flex;
     align-items:center;
     justify-content:space-between;
-    margin:0 5px 16px 5px;
+    margin:0 5px 16px;
     color:var(--muted);
     font:11px 'DM Mono';
     letter-spacing:1.4px;
 }
+
 .online{display:flex;align-items:center;gap:8px}
-.online:before{content:"";width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 12px #10b981}
+.online:before{
+    content:"";
+    width:7px;height:7px;
+    border-radius:50%;
+    background:#10b981;
+    box-shadow:0 0 12px #10b981;
+}
 
 .card{
     position:relative;
     overflow:hidden;
     border:1px solid var(--line);
     border-radius:27px;
-    background:#ffffff;
+    background:#fff;
     padding:36px 30px 30px;
-    box-shadow:0 20px 50px rgba(0,0,0,0.05),0 0 0 6px #ffffff;
+    box-shadow:0 20px 50px rgba(0,0,0,.05),0 0 0 6px #ffffff;
 }
+
 .card:before{
     content:"";
     position:absolute;
     inset:0 0 auto;
     height:3px;
     background:linear-gradient(90deg,transparent,var(--blue),var(--blue2),transparent);
-    opacity:.9;
 }
-.brandmark{
-    width:76px;
-    height:76px;
-    border-radius:23px;
-    margin:0 auto 20px;
-    display:grid;
-    place-items:center;
-    background:#f0f9ff;
-    border:1px solid #bae6fd;
-    box-shadow:0 10px 25px rgba(56,189,248,0.15);
-    font:800 25px 'DM Mono';
-    color:var(--blue);
-    letter-spacing:-3px;
+
+.logo-area{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    margin:10px auto 0;
 }
+
+.logo-image{
+    display:block;
+    width:110px;
+    height:110px;
+    object-fit:cover;
+    object-position:center;
+    border-radius:18px;
+    margin:0 auto 14px;
+    box-shadow:0 8px 25px rgba(56,189,248,.12);
+}
+
 h1{
+    width:100%;
     text-align:center;
     margin:0;
     font:800 25px Manrope;
@@ -114,25 +139,58 @@ h1{
     color:transparent;
     -webkit-text-fill-color:transparent;
 }
-.subtitle{text-align:center;margin:9px 0 30px;color:var(--muted);font:11px 'DM Mono';letter-spacing:3px}
-.section-label{font:500 11px 'DM Mono';letter-spacing:2px;color:var(--blue);margin:0 0 13px}
 
-/* Stats Row */
-.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
+.subtitle{
+    text-align:center;
+    margin:9px 0 30px;
+    color:var(--muted);
+    font:11px 'DM Mono';
+    letter-spacing:3px;
+}
+
+.section-label{
+    font:500 11px 'DM Mono';
+    letter-spacing:2px;
+    color:var(--blue);
+    margin:0 0 13px;
+}
+
+.stat-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:0 0 22px;
+}
+
 .stat{
     padding:16px 8px;
     text-align:center;
     border:1px solid var(--line);
     border-radius:14px;
     background:#f8fafc;
-    box-shadow:0 2px 8px rgba(0,0,0,0.02);
-    transition:all 0.3s;
+    box-shadow:0 2px 8px rgba(0,0,0,.02);
+    transition:all .3s;
 }
-.stat:hover{transform:translateY(-2px);border-color:#bae6fd;box-shadow:0 5px 15px rgba(56,189,248,0.1)}
-.stat b{display:block;font:700 28px 'DM Mono';color:var(--blue);margin-bottom:4px}
-.stat span{font:10px 'DM Mono';letter-spacing:1.6px;color:var(--muted)}
 
-/* Start Button */
+.stat:hover{
+    transform:translateY(-2px);
+    border-color:#bae6fd;
+    box-shadow:0 5px 15px rgba(56,189,248,.1);
+}
+
+.stat b{
+    display:block;
+    font:700 28px 'DM Mono';
+    color:var(--blue);
+    margin-bottom:4px;
+}
+
+.stat span{
+    font:10px 'DM Mono';
+    letter-spacing:1.6px;
+    color:var(--muted);
+}
+
 .auth{
     width:100%;
     height:58px;
@@ -144,80 +202,165 @@ h1{
     font:800 12px 'DM Mono';
     letter-spacing:2.4px;
     cursor:pointer;
-    box-shadow:0 10px 28px rgba(56,189,248,0.3);
+    box-shadow:0 10px 28px rgba(56,189,248,.3);
     transition:.2s;
     display:block;
     text-align:center;
     text-decoration:none;
     line-height:58px;
 }
-.auth:hover{transform:translateY(-2px);box-shadow:0 15px 34px rgba(56,189,248,0.4);filter:brightness(1.05)}
+
+.auth:hover{
+    transform:translateY(-2px);
+    box-shadow:0 15px 34px rgba(56,189,248,.4);
+    filter:brightness(1.05);
+}
+
 .auth:active{transform:scale(.99)}
 
-.trust{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0 0;color:var(--muted);font:10px 'DM Mono';letter-spacing:1.3px}
-.trust i{width:6px;height:6px;border-radius:50%;background:#10b981}
+.trust{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin:22px 0 0;
+    color:var(--muted);
+    font:10px 'DM Mono';
+    letter-spacing:1.3px;
+}
 
-/* Features */
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+.trust i{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#10b981;
+}
+
+.features{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:9px;
+    margin-top:15px;
+}
+
 .feature{
     padding:12px 6px;
     text-align:center;
     border:1px solid var(--line);
     border-radius:12px;
-    background:#ffffff;
+    background:#fff;
     color:var(--muted);
     font-size:9px;
     letter-spacing:.5px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.02);
-    transition:all 0.3s;
+    box-shadow:0 2px 8px rgba(0,0,0,.02);
+    transition:all .3s;
 }
-.feature:hover{transform:translateY(-2px);border-color:#bae6fd;box-shadow:0 5px 15px rgba(56,189,248,0.1)}
-.feature b{display:block;font:16px 'DM Mono';color:var(--blue);margin-bottom:5px}
+
+.feature:hover{
+    transform:translateY(-2px);
+    border-color:#bae6fd;
+    box-shadow:0 5px 15px rgba(56,189,248,.1);
+}
+
+.feature b{
+    display:block;
+    font:16px 'DM Mono';
+    color:var(--blue);
+    margin-bottom:5px;
+}
+
+@keyframes fadeUp{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:none}
+}
+
+@keyframes glowPulse{
+    0%,100%{opacity:.15}
+    50%{opacity:.25}
+}
+
+.card{animation:fadeUp .7s cubic-bezier(.22,.8,.26,1) both}
+.features{animation:fadeUp .7s ease .15s both}
+.topline{animation:fadeUp .6s ease both}
+.glow{animation:glowPulse 7s ease-in-out infinite}
 
 @media(max-width:380px){
     .card{padding:30px 20px}
     .topline{font-size:9px}
     .features{gap:6px}
+    h1{font-size:21px;letter-spacing:3px}
+    .logo-image{width:100px;height:100px}
 }
 
-/* Animations */
-@keyframes zxFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes zxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes zxGlow{0%,100%{opacity:.15}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
 
-.card{animation:zxFadeUp .7s cubic-bezier(.22,.8,.26,1) both}
-.features{animation:zxFadeUp .7s cubic-bezier(.22,.8,.26,1) .15s both}
-.topline{animation:zxFadeUp .6s cubic-bezier(.22,.8,.26,1) both}
-.brandmark{animation:zxFloat 5s ease-in-out infinite}
-.glow{animation:zxGlow 7s ease-in-out infinite}
-
-*{-webkit-tap-highlight-color:transparent}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
 <body id="top">
 <div class="glow"></div>
+
 <main class="shell">
-  <div class="topline"><span>PRIVATE FILE CONSOLE</span><span class="online">ALL SYSTEMS READY</span></div>
-  <section class="card">
-    <div class="brandmark">ZX</div>
-    <img src="{{ url_for('static', filename='logo.jpg') }}" alt="HACKER logo" style="width:110px;height:110px;object-fit:cover;border-radius:16px;"><h1>{{ site_name }}</h1>
-    <div class="subtitle">PERSONAL SERVER CONTROL</div>
-    <div class="section-label">DASHBOARD</div>
-    
-    <div class="stat-row">
-      <div class="stat"><b>{{ total_users }}</b><span>USERS</span></div>
-      <div class="stat"><b>{{ total_servers }}</b><span>PROJECTS</span></div>
+
+    <div class="topline">
+        <span>PRIVATE FILE CONSOLE</span>
+        <span class="online">ALL SYSTEMS READY</span>
     </div>
-    
-    <a class="auth" href="/login">START&nbsp; →</a>
-    
-    <div class="trust"><i></i> ENCRYPTED SESSION · PRIVATE ACCESS</div>
-  </section>
-  
-  <section class="features">
-    <div class="feature"><b>01</b>PROJECTS</div>
-    <div class="feature"><b>02</b>CONSOLE</div>
-    <div class="feature"><b>03</b>PACKAGES</div>
-  </section>
+
+    <section class="card">
+
+        <div class="logo-area">
+            <img
+                class="logo-image"
+                src="{{ url_for('static', filename='logo.jpg') }}"
+                alt="HACKER logo"
+            >
+            <h1>{{ site_name }}</h1>
+        </div>
+
+        <div class="subtitle">PERSONAL SERVER CONTROL</div>
+
+        <div class="section-label">DASHBOARD</div>
+
+        <div class="stat-row">
+            <div class="stat">
+                <b>{{ total_users }}</b>
+                <span>USERS</span>
+            </div>
+
+            <div class="stat">
+                <b>{{ total_servers }}</b>
+                <span>PROJECTS</span>
+            </div>
+        </div>
+
+        <a class="auth" href="/login">START&nbsp; →</a>
+
+        <div class="trust">
+            <i></i>
+            ENCRYPTED SESSION · PRIVATE ACCESS
+        </div>
+
+    </section>
+
+    <section class="features">
+        <div class="feature">
+            <b>01</b>
+            PROJECTS
+        </div>
+
+        <div class="feature">
+            <b>02</b>
+            CONSOLE
+        </div>
+
+        <div class="feature">
+            <b>03</b>
+            PACKAGES
+        </div>
+    </section>
+
 </main>
-</body></html>
+</body>
+</html>
