@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance | {{ site_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        
+        /* 🎨 WHITE THEME BODY */
+        body{
+            background:#f3f4f6;
+            font-family:'Rajdhani',sans-serif;
+            min-height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            overflow:hidden;
+            position:relative;
+        }
+        
+        /* Matrix effect ko subtle aur light blue kar diya hai */
+        canvas{
+            position:fixed;
+            inset:0;
+            z-index:0;
+            opacity:0.1; 
+            pointer-events:none;
+        }
+
+        /* Card styling */
+        .card{
+            position:relative;
+            z-index:10;
+            background:rgba(255, 255, 255, 0.95);
+            backdrop-filter:blur(20px);
+            border:2px solid {{ theme_color }}88;
+            border-radius:20px;
+            padding:48px 40px;
+            text-align:center;
+            max-width:420px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.08);
+        }
+        
+        .icon{
+            font-size:64px;
+            margin-bottom:16px;
+            filter:drop-shadow(0 4px 10px rgba(0,0,0,0.1));
+        }
+        
+        .title{
+            font-family:'Orbitron',monospace;
+            font-size:22px;
+            font-weight:900;
+            color:#1a1a1a;
+            letter-spacing:4px;
+            margin-bottom:8px;
+        }
+        
+        .sub{
+            font-size:14px;
+            color:{{ theme_color }};
+            letter-spacing:3px;
+            margin-bottom:24px;
+            font-weight:600;
+        }
+        
+        .message{
+            background:#ffffff;
+            border:2px solid #e5e7eb;
+            border-radius:12px;
+            padding:16px 20px;
+            font-size:15px;
+            color:#4b5563;
+            line-height:1.6;
+            margin-bottom:24px;
+            font-weight:500;
+            box-shadow:0 2px 8px rgba(0,0,0,0.02);
+        }
+        
+        .footer{
+            font-size:12px;
+            color:#9ca3af;
+            letter-spacing:2px;
+            font-weight:600;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+
+    <div class="card">
+        <div class="icon">🔧</div>
+        <div class="title">MAINTENANCE</div>
+        <div class="sub">{{ site_name }} • SYSTEMS OFFLINE</div>
+        <div class="message">{{ message }}</div>
+        <div class="footer">⏳ PLEASE CHECK BACK LATER</div>
+    </div>
+
+    <script>
+        const AC = '#38bdf8'; // Theme color (Cyan/Blue) matching the logs
+        const canvas = document.getElementById('matrix'), ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const chars = '0123456789アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+        const cols = Math.floor(canvas.width / 14);
+        const drops = Array(cols).fill(1);
+
+        setInterval(() => {
+            ctx.fillStyle = 'rgba(243, 244, 246, 0.08)'; // Light background trail
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = AC; // Blue text
+            ctx.font = '12px monospace';
+            
+            for(let i = 0; i < drops.length; i++){
+                ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 14, drops[i] * 14);
+                if(drops[i] * 14 > canvas.height && Math.random() > .98) drops[i] = 0;
+                drops[i]++;
+            }
+        }, 33);
+    </script>
+</body>
+</html>

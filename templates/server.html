@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ server_name.upper() }} — {{ site_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--ac:{{ theme_color }};--ac-dim:{{ theme_color }}88;--ac-lite:{{ theme_color }}11;}
+        *{margin:0;padding:0;box-sizing:border-box}
+        
+        /* 🎨 WHITE THEME BODY */
+        body{background:#f3f4f6;color:#1a1a1a;font-family:'JetBrains Mono',monospace;min-height:100vh;position:relative}
+        
+        /* Header White Theme */
+        header{background:#ffffff;box-shadow:0 2px 10px rgba(0,0,0,0.05);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;border-bottom:2px solid #e5e7eb}
+        .logo{display:flex;align-items:center;gap:8px}
+        .logo-skull{font-size:20px}
+        .logo-name{color:#1a1a1a;font-weight:700;font-size:15px;letter-spacing:1px}
+        
+        .btn{padding:6px 14px;border-radius:8px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;border:2px solid;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff}
+        .btn-red{border-color:#f87171;color:#ef4444}
+        .btn-red:hover{background:#fef2f2}
+
+        main{padding:20px;max-width:750px;margin:0 auto;position:relative;z-index:2}
+        
+        .top-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+        .btn-back{border-color:#d1d5db;color:#4b5563}
+        .btn-back:hover{background:#f3f4f6}
+        
+        .status-pill{font-size:11px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:6px;background:#fff;padding:6px 12px;border-radius:20px;border:1px solid #e5e7eb;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+        .status-dot{width:8px;height:8px;border-radius:50%;background:#9ca3af}
+        .status-dot.running{background:#10b981;box-shadow:0 0 8px #10b981}
+
+        .control-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+        .ctrl-btn{padding:12px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border:2px solid;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,0.02)}
+        
+        .btn-start{border-color:#10b981;color:#059669}
+        .btn-start:hover{background:#ecfdf5}
+        .btn-restart{border-color:#f59e0b;color:#d97706}
+        .btn-restart:hover{background:#fffbeb}
+        .btn-stop{border-color:#ef4444;color:#dc2626}
+        .btn-stop:hover{background:#fef2f2}
+        
+        .btn-delete-full{width:100%;padding:12px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border:2px solid #fca5a5;color:#dc2626;background:#fff;margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+        .btn-delete-full:hover{background:#fef2f2;border-color:#ef4444}
+
+        .tabs{display:flex;gap:8px;margin-bottom:16px;background:#fff;padding:6px;border-radius:10px;border:2px solid #e5e7eb}
+        .tab-btn{flex:1;padding:8px;border:none;background:transparent;color:#6b7280;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;border-radius:6px;transition:all .2s;text-align:center}
+        .tab-btn.active{background:#f3f4f6;color:#1a1a1a;border:1px solid #d1d5db;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+
+        .tab-content{display:none}
+        .tab-content.active{display:block}
+
+        .console-box{background:#ffffff;border:2px solid #e5e7eb;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,0.03)}
+        .console-header{padding:10px 14px;background:#f9fafb;border-bottom:2px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#1a1a1a;font-weight:700}
+        .console-tools{display:flex;gap:6px}
+        .tool-btn{padding:4px 8px;border-radius:5px;font-size:9px;font-family:inherit;font-weight:700;cursor:pointer;background:#fff;border:1px solid #d1d5db;color:#4b5563;transition:all .2s}
+        .tool-btn:hover{background:#f3f4f6;color:#1a1a1a}
+        
+        /* Main Logs Body */
+        .console-body{padding:20px;height:400px;overflow-y:auto;font-size:14px;color:#1a1a1a;line-height:1.6;white-space:pre-wrap;word-break:break-all;background:#ffffff}
+        
+        .cmd-bar{padding:10px 14px;border-top:2px solid #e5e7eb;background:#f9fafb;display:flex;align-items:center;gap:8px}
+        .cmd-input{background:transparent;border:none;color:#1a1a1a;font-family:inherit;font-size:13px;outline:none;width:100%}
+
+        /* ============================================
+           🎨 EXACT IMAGE COLORS (WHITE THEME)
+           ============================================ */
+        .log-line { display: block; padding: 2px 0; }
+        
+        /* Normal / Default logs (Dark Black) */
+        .log-normal { color: #1a1a1a; }
+        
+        /* Squad lines (Indented) */
+        .log-squad { padding-left: 25px; color: #1a1a1a; }
+        
+        /* Cyan for [i] */
+        .log-cyan { color: #00bcd4; font-weight: 500; }
+        
+        /* Green for [+] [OK] */
+        .log-green { color: #4caf50; font-weight: 500; }
+
+        /* Smooth Scrollbar */
+        .console-body::-webkit-scrollbar { width: 8px; }
+        .console-body::-webkit-scrollbar-track { background: #f1f1f1; }
+        .console-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .console-body::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* File Upload Zone */
+        .file-upload-zone{border:2px dashed #cbd5e1;padding:30px;text-align:center;border-radius:10px;background:#f8fafc;cursor:pointer;margin-bottom:15px;transition:all .2s}
+        .file-upload-zone:hover{background:#f1f5f9;border-color:#94a3b8}
+
+        /* Chips */
+        .chips{display:flex;flex-wrap:wrap;gap:8px}
+        .chip{padding:7px 12px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#475569;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s}
+        .chip:hover{background:#f1f5f9}
+        .chip.busy{opacity:.5;pointer-events:none}
+        .chip.done{background:#10b981;color:#fff;border-color:#10b981}
+
+        /* Extra smooth */
+        html{scroll-behavior:smooth}
+        @keyframes zxFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+        .top-nav,.control-grid,.btn-delete-full,.tabs{animation:zxFadeUp .55s cubic-bezier(.22,.8,.26,1) both}
+        .control-grid{animation-delay:.05s}.btn-delete-full{animation-delay:.1s}.tabs{animation-delay:.15s}
+        .tab-content.active{animation:zxFadeUp .45s cubic-bezier(.22,.8,.26,1) both}
+        .ctrl-btn:hover,.btn-delete-full:hover{transform:translateY(-1px)}
+        .ctrl-btn:active,.btn:active,.chip:active,.tool-btn:active,.tab-btn:active{transform:scale(.96);transition-duration:.12s}
+        @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="logo" style="width:32px;height:32px;object-fit:cover;border-radius:50%;">
+            <span class="logo-name">{{ site_name }}</span>
+        </div>
+        <a href="/logout" class="btn btn-red">↳ Logout</a>
+    </header>
+
+    <main>
+        <div class="top-nav">
+            <a href="/dashboard" class="btn btn-back">← BACK</a>
+            <div class="status-pill">
+                <span class="status-dot {{ 'running' if config.status == 'running' else '' }}"></span>
+                <span style="color: {{ '#10b981' if config.status == 'running' else '#6b7280' }}">
+                    {{ config.status.upper() }}
+                </span>
+            </div>
+        </div>
+
+        
+        
+            <div style="display:flex; align-items:center; gap:5px;">🧠 RAM: <span id="statRam" style="color:#3b82f6;">0 MB</span></div>
+            <div style="display:flex; align-items:center; gap:5px;">⏱️ Uptime: <span id="statUptime" style="color:#10b981;">0s</span></div>
+        </div>
+
+        
+        <!-- Live Resource Monitor Badge -->
+        <div id="resourceBadge" style="display:none; margin-bottom:16px; background:#fff; border:2px solid #e5e7eb; border-radius:10px; padding:8px 12px; font-size:11px; font-weight:700; color:#4b5563; align-items:center; justify-content:space-around; gap:10px; box-shadow:0 2px 5px rgba(0,0,0,0.02);">
+            <div style="display:flex; align-items:center; gap:5px;">⚡ CPU: <span id="statCpu" style="color:#ef4444;">0%</span></div>
+            <div style="display:flex; align-items:center; gap:5px;">🧠 RAM: <span id="statRam" style="color:#3b82f6;">0 MB</span></div>
+            <div style="display:flex; align-items:center; gap:5px;">⏱️ Uptime: <span id="statUptime" style="color:#10b981;">0s</span></div>
+        </div>
+
+        <div class="control-grid">
+            <button class="ctrl-btn btn-start" onclick="startServer()">▶ START</button>
+            <button class="ctrl-btn btn-restart" onclick="restartServer()">↻ RESTART</button>
+            <button class="ctrl-btn btn-stop" onclick="stopServer()">■ STOP</button>
+        </div>
+
+        <form action="/server/delete/{{ server_name }}" method="POST" onsubmit="return confirm('Delete {{ server_name }}?')">
+            <button type="submit" class="btn-delete-full">🗑 DELETE SERVER</button>
+        </form>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('logs', event)">LOGS</button>
+            <button class="tab-btn" onclick="switchTab('files', event)">FILES</button>
+            <button class="tab-btn" onclick="switchTab('packages', event)">PACKAGES</button>
+            <button class="tab-btn" onclick="switchTab('settings', event)">SETTINGS</button>
+        </div>
+
+        <div id="tab-logs" class="tab-content active">
+            <div class="console-box">
+                <div class="console-header">
+                    <div>&gt;_ CONSOLE <span style="font-size:9px;opacity:0.7">● {{ server_name }}</span></div>
+                    <div class="console-tools">
+                        <button class="tool-btn" id="autoScrollBtn" onclick="toggleAutoScroll()">AUTO: ON</button>
+                        <button class="tool-btn" onclick="clearLogs()">✕ CLEAR</button>
+                        <button class="tool-btn" onclick="fetchLogs(true)">↻ REFRESH</button>
+                    </div>
+                </div>
+                <div id="logsBody" class="console-body">Loading console logs...</div>
+                
+                <div class="cmd-bar">
+                    <span style="color:#1a1a1a;font-weight:700">&gt;</span>
+                    <input type="text" id="cmdInput" class="cmd-input" placeholder="Type a command..." onkeydown="if(event.key==='Enter')execCmd()">
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-files" class="tab-content">
+            <div class="console-box" style="padding:20px">
+                <div style="margin-bottom:12px;font-size:12px;color:#1a1a1a;font-weight:700">📁 UPLOAD SERVER FILES</div>
+                
+                <form action="/server/{{ server_name }}/upload" method="POST" enctype="multipart/form-data">
+                    <div class="file-upload-zone" onclick="document.getElementById('fileInput').click()">
+                        <div style="font-size:30px;margin-bottom:8px">📤</div>
+                        <div style="font-size:12px;color:#64748b">Click or Drag files to Upload (.zip, .py, .js)</div>
+                        <input type="file" id="fileInput" name="file" style="display:none" onchange="this.form.submit()">
+                    </div>
+                    <button type="submit" class="btn btn-start" style="width:100%;margin-bottom:20px">UPLOAD NOW</button>
+                </form>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-top:1px solid #e5e7eb; padding-top:15px">
+                    <div style="font-size:12px;color:#1a1a1a;font-weight:700">📋 FILES LIST</div>
+                    <button onclick="createNewFile()" class="btn btn-back" style="padding:4px 10px; font-size:10px; border-color:#3b82f6; color:#3b82f6;">+ NEW FILE</button>
+                </div>
+
+                <div id="fileListContainer" style="max-height: 220px; overflow-y: auto;">
+                    {% if files %}
+                        <ul style="list-style:none;padding:0;margin:0">
+                            {% for file in files %}
+                            <li style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:6px;font-size:11px;color:#1a1a1a">
+                                <span>📄 {{ file.name if file.name is defined else file }}</span>
+                                <div style="display:flex;gap:6px;">
+        <button class="btn-edit" data-file="{{ file.path if file.path is defined else file }}" style="padding:4px 10px;font-size:10px;background:#3b82f6;color:#fff;border:none;border-radius:6px;cursor:pointer;">✏️ EDIT</button>
+        <button onclick="deleteFile('{{ file.path if file.path is defined else file }}')" class="btn btn-red" style="padding:4px 10px;font-size:10px;border-radius:6px;">🗑 DEL</button>
+    </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div style="font-size:11px;color:#64748b;text-align:center;padding:12px;border:1px dashed #cbd5e1;border-radius:6px">
+                            No files uploaded yet.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-packages" class="tab-content">
+            <div class="console-box" style="padding:20px">
+                <div style="margin-bottom:12px;font-size:12px;color:#1a1a1a;font-weight:700">📦 INSTALL PACKAGES / MODULES</div>
+                <p style="font-size:10px;color:#64748b;margin-bottom:12px">Tap a package to install it, or type any name below.</p>
+
+                <div style="display:flex;gap:10px;margin-bottom:16px">
+                    <input type="text" id="pkgInput" class="cmd-input" style="border:1px solid #cbd5e1;padding:10px;border-radius:6px" placeholder="Package name (e.g. requests)" onkeydown="if(event.key==='Enter')installPackage()">
+                    <button class="btn btn-start" onclick="installPackage()">INSTALL</button>
+                </div>
+
+                <div id="pkgChips" class="chips"></div>
+                <div id="pkgMsg" style="font-size:10px;color:#1a1a1a;margin-top:12px;min-height:14px"></div>
+            </div>
+        </div>
+
+        <div id="tab-settings" class="tab-content">
+            <div class="console-box" style="padding:20px">
+                <div style="margin-bottom:12px;font-size:12px;color:#1a1a1a;font-weight:700">⚙️ SERVER CONFIGURATION</div>
+                
+                <label style="font-size:10px;color:#64748b">MAIN FILE</label>
+                <input type="text" id="mainFileInput" class="cmd-input" style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;margin-bottom:12px" value="{{ config.main_file or '' }}" placeholder="e.g. main.py / index.js">
+                
+                <label style="font-size:10px;color:#64748b">CUSTOM COMMAND (OPTIONAL)</label>
+                <input type="text" id="mainCmdInput" class="cmd-input" style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;margin-bottom:16px" value="{{ config.main_command or '' }}" placeholder="e.g. python3 main.py">
+                
+                <button class="btn btn-start" style="width:100%; margin-bottom:20px;" onclick="saveSettings()">SAVE SETTINGS</button>
+                
+                
+                <!-- ZX_BACKUP_FEATURE_V1 -->
+                <div style="border-top:1px solid #e5e7eb;padding-top:18px;margin-top:18px;">
+                    <div style="font-size:12px;color:#1a1a1a;font-weight:700;margin-bottom:8px;">📦 BACKUP & RESTORE</div>
+                    <p style="font-size:10px;color:#64748b;margin-bottom:12px;">Create, download and restore server backups.</p>
+                    <button class="btn btn-start" style="width:100%;margin-bottom:10px;" onclick="createServerBackup()">➕ CREATE BACKUP</button>
+                    <button class="btn" style="width:100%;margin-bottom:10px;" onclick="loadServerBackups()">🔄 REFRESH BACKUPS</button>
+                    <div id="backupStatus" style="font-size:11px;text-align:center;margin:8px 0;color:#64748b;"></div>
+                    <div id="backupList" style="font-size:11px;"></div>
+                </div>
+                <!-- END ZX_BACKUP_FEATURE_V1 -->
+<div style="border-top:1px solid #e5e7eb; padding-top:20px; margin-top:10px;">
+                    <div style="font-size:12px; color:#1a1a1a; font-weight:700; margin-bottom:10px;">🔐 ENVIRONMENT VARIABLES (.env)</div>
+                    <p style="font-size:10px; color:#64748b; margin-bottom:10px;">Edit your bot token, admin IDs, and other secrets here directly.</p>
+                    <textarea id="envEditor" style="width:100%; height:150px; font-family:'JetBrains Mono',monospace; font-size:12px; padding:10px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; resize:vertical; outline:none;" placeholder="BOT_TOKEN=your_token_here&#10;ADMIN_IDS=123456789"></textarea>
+                    <button class="btn btn-start" style="width:100%; margin-top:10px; background:#3b82f6; border-color:#3b82f6; color:#fff;" onclick="saveEnv()">💾 SAVE .ENV</button>
+                    <div id="envStatus" style="font-size:11px; font-weight:bold; margin-top:8px; text-align:center;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function switchTab(name, evt) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            if(evt) evt.target.classList.add('active');
+            const target = document.getElementById('tab-' + name);
+            if(target) target.classList.add('active');
+        }
+
+        async function startServer() {
+            await fetch('/server/{{ server_name }}/start', { method: 'POST' });
+            location.reload();
+        }
+
+        async function stopServer() {
+            await fetch('/server/{{ server_name }}/stop', { method: 'POST' });
+            location.reload();
+        }
+
+        async function restartServer() {
+            await stopServer();
+            setTimeout(startServer, 1000);
+        }
+
+        // ============================================
+        // 🎨 UPDATED LOGS FORMATTING (Image Match)
+        // ============================================
+        function formatLogs(rawLogs) {
+            if (!rawLogs || rawLogs.trim() === '') return '<span style="color:#1a1a1a;">No logs found.</span>';
+            
+            return rawLogs.split('\n').map(line => {
+                if (!line.trim()) return '<br>';
+                
+                let cls = 'log-normal'; 
+                let color = '#1a1a1a'; // Default Black
+                
+                // Auto-detect Terminal Colors
+                if (line.includes('Error') || line.includes('Traceback') || line.includes('Exception') || line.includes('Failed') || line.includes('Unauthorized')) {
+                    cls = 'log-error';
+                    color = '#ef4444'; // Red
+                } else if (line.includes('Warning') || line.includes('WARNING')) {
+                    cls = 'log-warn';
+                    color = '#f59e0b'; // Orange
+                } else if (line.includes('[+] [OK]') || line.includes('[+]') || line.includes('DONE') || line.includes('successfully') || line.includes('Starting')) {
+                    cls = 'log-green';
+                    color = '#10b981'; // Green
+                } else if (line.includes('[i]') || line.includes('INFO')) {
+                    cls = 'log-cyan';
+                    color = '#00bcd4'; // Cyan
+                } else if (line.includes('[Squad')) {
+                    cls = 'log-squad';
+                } else if (line.includes('$')) {
+                    cls = 'log-cmd';
+                    color = '#8b5cf6'; // Purple for commands
+                }
+                
+                // XSS Protection
+                const safeLine = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                
+                return `<span class="log-line ${cls}" style="color:${color}">${safeLine}</span>`;
+            }).join('');
+        }
+
+        let autoScrollEnabled = true;
+
+        function toggleAutoScroll() {
+            autoScrollEnabled = !autoScrollEnabled;
+            const btn = document.getElementById('autoScrollBtn');
+            if (btn) btn.textContent = autoScrollEnabled ? 'AUTO: ON' : 'AUTO: OFF';
+        }
+
+        async function fetchLogs(force = false) {
+            try {
+                const res = await fetch('/server/{{ server_name }}/logs', {
+                    cache: 'no-store'
+                });
+
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                const data = await res.json();
+                const box = document.getElementById('logsBody');
+                if (!box) return;
+
+                const rawLogs = data.logs || '';
+                if (!force && box.dataset.lastLog === rawLogs) return;
+
+                const oldScroll = box.scrollTop;
+                box.dataset.lastLog = rawLogs;
+                box.innerHTML = formatLogs(rawLogs);
+
+                if (autoScrollEnabled) {
+                    box.scrollTop = box.scrollHeight;
+                } else {
+                    box.scrollTop = oldScroll;
+                }
+            } catch (e) {
+                console.error('Error fetching logs:', e);
+            }
+        }
+
+        setInterval(() => fetchLogs(), 3000);
+        fetchLogs();
+
+        async function clearLogs() {
+            try {
+                const res = await fetch('/server/{{ server_name }}/logs/clear', {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || 'Clear failed');
+                }
+
+                const box = document.getElementById('logsBody');
+                box.dataset.lastLog = '';
+                box.innerHTML = formatLogs('Logs cleared successfully.');
+                box.scrollTop = box.scrollHeight;
+
+                await fetchLogs(true);
+            } catch (e) {
+                alert('Clear logs failed: ' + e.message);
+            }
+        }
+
+        async function sendCommand(cmd) {
+            await fetch('/server/{{ server_name }}/exec', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ command: cmd })
+            });
+            switchTab('logs');
+            setTimeout(fetchLogs, 500);
+        }
+
+        async function execCmd() {
+            const input = document.getElementById('cmdInput');
+            const cmd = input.value.trim();
+            if(!cmd) return;
+            input.value = '';
+            await sendCommand(cmd);
+        }
+
+        const PY_PKGS = ['requests','aiohttp','httpx','flask','fastapi','uvicorn','gunicorn','python-telegram-bot','pyTelegramBotAPI','aiogram','telethon','pyrogram','tgcrypto','discord.py','py-cord','nextcord','disnake','python-dotenv','pandas','numpy','scipy','matplotlib','Pillow','opencv-python-headless','beautifulsoup4','lxml','selenium','playwright','scrapy','pymongo','motor','redis','sqlalchemy','psycopg2-binary','mysql-connector-python','aiosqlite','cryptography','pycryptodome','PyJWT','bcrypt','loguru','colorama','rich','tqdm','pydantic','pyyaml','psutil','schedule','APScheduler','websockets','python-socketio','yt-dlp','pytube','gTTS','pyttsx3','openai','anthropic','google-generativeai','groq','langchain','transformers','torch','scikit-learn','tensorflow','qrcode','pyfiglet','emoji','pytz','python-dateutil','aiofiles','uvloop','ujson','orjson','speedtest-cli','pyshorteners','fake-useragent','cloudscraper','telegraph','Telethon','pyngrok'];
+        const NODE_PKGS = ['express','discord.js','telegraf','node-telegram-bot-api','grammy','whatsapp-web.js','@whiskeysockets/baileys','axios','node-fetch','got','cheerio','puppeteer','playwright','socket.io','ws','cors','body-parser','cookie-parser','express-session','dotenv','mongoose','mongodb','redis','ioredis','mysql2','pg','sequelize','sqlite3','better-sqlite3','jsonwebtoken','bcryptjs','moment','dayjs','lodash','chalk','colors','nodemon','pm2','multer','sharp','jimp','canvas','ffmpeg-static','fluent-ffmpeg','ytdl-core','yt-search','openai','@anthropic-ai/sdk','@google/generative-ai','node-cron','uuid','qrcode','qrcode-terminal','pino','winston','typescript','ts-node','cross-env','compression','helmet','morgan'];
+        const RUNTIME = "{{ config.runtime or 'python' }}";
+
+        function renderChips() {
+            const list = RUNTIME === 'node' ? NODE_PKGS : PY_PKGS;
+            const box = document.getElementById('pkgChips');
+            box.innerHTML = '';
+            list.forEach(p => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'chip';
+                b.textContent = p;
+                b.onclick = () => installPackage(p, b);
+                box.appendChild(b);
+            });
+        }
+        renderChips();
+
+        async function installPackage(pkgName, chip) {
+            const input = document.getElementById('pkgInput');
+            const pkg = (pkgName || input.value).trim();
+            const msg = document.getElementById('pkgMsg');
+            if (!pkg) { msg.textContent = 'Enter a package name!'; return; }
+            if (chip) chip.classList.add('busy');
+            msg.textContent = 'Installing ' + pkg + ' ...';
+            try {
+                const res = await fetch('/server/{{ server_name }}/packages/install', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ name: pkg })
+                });
+                const d = await res.json();
+                msg.textContent = d.success ? '✔ ' + d.message : '✕ ' + (d.error || 'Failed');
+                if (d.success) {
+                    if (chip) chip.classList.add('done');
+                    if (!pkgName) input.value = '';
+                }
+            } catch (e) {
+                msg.textContent = '✕ Network error';
+            }
+            if (chip) chip.classList.remove('busy');
+            setTimeout(fetchLogs, 800);
+        }
+
+        async function saveSettings() {
+            const mf = document.getElementById('mainFileInput').value.trim();
+            const mc = document.getElementById('mainCmdInput').value.trim();
+            await fetch('/server/{{ server_name }}/settings', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ main_file: mf, main_command: mc })
+            });
+            alert('Settings saved successfully!');
+        }
+
+        async function deleteFile(filename) {
+            if(!confirm(`Delete ${filename}?`)) return;
+            
+            try {
+                const res = await fetch(`/server/{{ server_name }}/file/delete`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ filename: filename })
+                });
+                if(res.ok) {
+                    location.reload();
+                } else {
+                    alert('Could not delete file.');
+                }
+            } catch(e) {
+                alert('Error deleting file.');
+            }
+        }
+    
+        
+
+    
+        async function createNewFile() {
+            const filename = prompt("Enter file name (e.g., .env, config.json, test.py):");
+            if (!filename) return;
+            
+            try {
+                const res = await fetch('/server/{{ server_name }}/file/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ filename: filename })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    // Refresh page to show new file, then user can click edit
+                    location.reload();
+                } else {
+                    alert('❌ ' + data.error);
+                }
+            } catch(e) {
+                alert('Error creating file: ' + e);
+            }
+        }
+
+    
+        // ==================== RESOURCE MONITOR SCRIPT ====================
+        async function fetchServerStats() {
+            const badge = document.getElementById('resourceBadge');
+            if (!badge) return;
+
+            try {
+                // Server ka status check karein (DOM se)
+                const isRunning = document.querySelector('.status-dot')?.classList.contains('running');
+                
+                if (!isRunning) {
+                    badge.style.display = 'none';
+                    return;
+                }
+
+                const res = await fetch('/server/{{ server_name }}/stats');
+                const data = await res.json();
+                
+                if (data.success && data.running) {
+                    badge.style.display = 'flex'; 
+                    document.getElementById('statCpu').textContent = (data.cpu || 0) + '%';
+                    document.getElementById('statRam').textContent = (data.ram || 0) + ' MB';
+                    document.getElementById('statUptime').textContent = data.uptime || '0s';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch (e) {
+                console.error("Stats error:", e);
+                // Termux me psutil fail ho toh backend handle karega, frontend crash nahi hoga
+            }
+        }
+
+        // Har 3 second mein update karein
+        setInterval(fetchServerStats, 3000);
+        setTimeout(fetchServerStats, 500); // Initial load
+
+    
+        // ==================== ENV EDITOR SCRIPT ====================
+        async function loadEnv() {
+            try {
+                const res = await fetch('/server/{{ server_name }}/env/read');
+                const data = await res.json();
+                if(data.success) {
+                    document.getElementById('envEditor').value = data.content;
+                }
+            } catch(e) { console.error("Env load error", e); }
+        }
+
+        async function saveEnv() {
+            const content = document.getElementById('envEditor').value;
+            const status = document.getElementById('envStatus');
+            status.textContent = "Saving...";
+            status.style.color = "#f59e0b";
+            
+            try {
+                const res = await fetch('/server/{{ server_name }}/env/save', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ content: content })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    status.textContent = "✅ Saved! Restart the bot to apply.";
+                    status.style.color = "#10b981";
+                    setTimeout(() => status.textContent = "", 4000);
+                } else {
+                    status.textContent = "❌ " + data.error;
+                    status.style.color = "#ef4444";
+                }
+            } catch(e) {
+                status.textContent = "❌ Network error";
+                status.style.color = "#ef4444";
+            }
+        }
+
+        // Tab change hone par env load karein
+        const originalSwitchTab = window.switchTab;
+        window.switchTab = function(name, evt) {
+            originalSwitchTab(name, evt);
+            if (name === 'settings') loadEnv();
+        };
+        
+        // Agar direct settings tab khula ho toh load karein
+        if (document.getElementById('tab-settings').classList.contains('active')) {
+            loadEnv();
+        }
+
+    </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/markdown/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/search/search.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/dialog/dialog.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/dialog/dialog.min.css">
+
+<div id="editorModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#272822; z-index:99999; flex-direction:column;">
+  
+  <!-- Top Bar -->
+  <div style="display:flex; align-items:center; gap:10px; padding:12px 15px; background:#1e1e1e; border-bottom:2px solid #333; flex-shrink:0; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+    <span id="editorFilename" style="flex:1; color:#a6e22e; font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">file.py</span>
+    <button id="editorSave" style="background:#10b981; color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700; font-size:12px; font-family:inherit; box-shadow:0 2px 5px rgba(16,185,129,0.2);">💾 Save</button>
+    <button id="editorClose" style="background:#ef4444; color:#fff; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:12px; font-family:inherit; box-shadow:0 2px 5px rgba(239,68,68,0.2);">✖</button>
+  </div>
+
+  <!-- Editor Area -->
+  <div style="flex:1; overflow:hidden; position:relative; background:#272822;">
+    <textarea id="editorArea" spellcheck="false" style="width:100%; height:100%; display:none;"></textarea>
+  </div>
+</div>
+
+<script>
+(function() {
+  const SERVER_NAME = "{{ server_name }}";
+  let currentEditFile = null;
+  let cmEditor = null;
+
+  window.openEditor = function(filename, content) {
+    currentEditFile = filename;
+    document.getElementById('editorFilename').textContent = filename;
+    document.getElementById('editorModal').style.display = 'flex';
+    
+    // Detect extension for syntax highlighting
+    let mode = "python";
+    if (filename.endsWith(".js") || filename.endsWith(".json")) mode = "javascript";
+    else if (filename.endsWith(".html")) mode = "htmlmixed";
+    else if (filename.endsWith(".css")) mode = "css";
+    else if (filename.endsWith(".sql")) mode = "sql";
+    else if (filename.endsWith(".md")) mode = "markdown";
+    
+    if (!cmEditor) {
+      cmEditor = CodeMirror.fromTextArea(document.getElementById('editorArea'), {
+        lineNumbers: true,
+        mode: mode,
+        theme: 'monokai',
+        autoCloseBrackets: true,
+        matchBrackets: true,
+        lineWrapping: true,
+        indentUnit: 4,
+        tabSize: 4
+      });
+      // Add shortcut Ctrl+S
+      cmEditor.setOption("extraKeys", {
+        "Ctrl-S": function() { document.getElementById('editorSave').click(); },
+        "Cmd-S": function() { document.getElementById('editorSave').click(); }
+      });
+    } else {
+      cmEditor.setOption("mode", mode);
+    }
+    
+    cmEditor.setValue(content);
+    setTimeout(() => { cmEditor.refresh(); cmEditor.focus(); }, 100);
+  }
+  
+  window.closeEditor = function() {
+    document.getElementById('editorModal').style.display = 'none';
+    currentEditFile = null;
+  }
+
+  document.addEventListener('click', async function(e) {
+    const btn = e.target.closest('.btn-edit');
+    if (!btn) return;
+    const file = btn.dataset.file;
+    btn.textContent = '⏳';
+    try {
+      const res = await fetch('/server/' + SERVER_NAME + '/file/read?filename=' + encodeURIComponent(file));
+      const data = await res.json();
+      if (!data.success) { alert('❌ ' + data.error); btn.textContent = '✏️ EDIT'; return; }
+      window.openEditor(data.filename, data.content);
+    } catch (err) { alert('Load failed: ' + err); }
+    btn.textContent = '✏️ EDIT';
+  });
+
+  document.getElementById('editorClose').addEventListener('click', window.closeEditor);
+
+  document.getElementById('editorSave').addEventListener('click', async function() {
+    if (!currentEditFile || !cmEditor) return;
+    const b = this;
+    b.disabled = true; b.textContent = '⏳...';
+    try {
+      const res = await fetch('/server/' + SERVER_NAME + '/file/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename: currentEditFile, content: cmEditor.getValue() })
+      });
+      const data = await res.json();
+      if (data.success) {
+        b.textContent = '✅ Saved!';
+        setTimeout(() => { b.textContent = '💾 Save'; b.disabled = false; }, 1200);
+      } else {
+        alert('❌ ' + data.error);
+        b.textContent = '💾 Save'; b.disabled = false;
+      }
+    } catch (err) {
+      alert('Save failed: ' + err);
+      b.textContent = '💾 Save'; b.disabled = false;
+    }
+  });
+})();
+</script>
+
+
+<!-- ==================== CODEMIRROR EDITOR MODAL ==================== -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/monokai.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/markdown/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/matchbrackets.min.js"></script>
+
+<style>
+  /* Force CodeMirror to take full height */
+  #editorModal .CodeMirror {
+    height: 100% !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+  }
+  /* Mobile keyboard fix for CodeMirror */
+  #editorModal .CodeMirror-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+</style>
+
+<div id="editorModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#272822; z-index:99999; flex-direction:column;">
+  
+  <!-- Top Bar -->
+  <div style="display:flex; align-items:center; gap:10px; padding:12px 15px; background:#1e1e1e; border-bottom:2px solid #333; flex-shrink:0; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+    <span id="editorFilename" style="flex:1; color:#a6e22e; font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">file.py</span>
+    <button id="editorSave" style="background:#10b981; color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700; font-size:12px; font-family:inherit; box-shadow:0 2px 5px rgba(16,185,129,0.2);">💾 Save</button>
+    <button id="editorClose" style="background:#ef4444; color:#fff; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-size:12px; font-family:inherit; box-shadow:0 2px 5px rgba(239,68,68,0.2);">✖</button>
+  </div>
+
+  <!-- Editor Area (Flex-1 to fill remaining space) -->
+  <div style="flex:1; overflow:hidden; position:relative; width:100%; height:100%;">
+    <textarea id="editorArea" spellcheck="false" style="width:100%; height:100%; display:none;"></textarea>
+  </div>
+</div>
+
+<script>
+(function() {
+  const SERVER_NAME = "{{ server_name }}";
+  let currentEditFile = null;
+  let cmEditor = null;
+
+  window.openEditor = function(filename, content) {
+    currentEditFile = filename;
+    document.getElementById('editorFilename').textContent = filename;
+    
+    // Modal show karein
+    document.getElementById('editorModal').style.display = 'flex';
+    
+    // Detect extension
+    let mode = "python";
+    if (filename.endsWith(".js") || filename.endsWith(".json")) mode = "javascript";
+    else if (filename.endsWith(".html")) mode = "htmlmixed";
+    else if (filename.endsWith(".css")) mode = "css";
+    else if (filename.endsWith(".sql")) mode = "sql";
+    else if (filename.endsWith(".md")) mode = "markdown";
+    
+    if (!cmEditor) {
+      cmEditor = CodeMirror.fromTextArea(document.getElementById('editorArea'), {
+        lineNumbers: true,
+        mode: mode,
+        theme: 'monokai',
+        autoCloseBrackets: true,
+        matchBrackets: true,
+        lineWrapping: true,
+        indentUnit: 4,
+        tabSize: 4
+      });
+      
+      cmEditor.setOption("extraKeys", {
+        "Ctrl-S": function() { document.getElementById('editorSave').click(); },
+        "Cmd-S": function() { document.getElementById('editorSave').click(); }
+      });
+    } else {
+      cmEditor.setOption("mode", mode);
+    }
+    
+    cmEditor.setValue(content);
+    
+    // 🔥 CRITICAL FIX: Screen resize hone par CodeMirror ko refresh karein
+    setTimeout(() => {
+      cmEditor.refresh(); 
+      cmEditor.focus();
+    }, 150);
+  }
+  
+  window.closeEditor = function() {
+    document.getElementById('editorModal').style.display = 'none';
+    currentEditFile = null;
+  }
+
+  // Jab mobile keyboard open/close ho, tab bhi refresh karein
+  window.addEventListener('resize', () => {
+    if (cmEditor && document.getElementById('editorModal').style.display === 'flex') {
+      setTimeout(() => cmEditor.refresh(), 100);
+    }
+  });
+
+  document.addEventListener('click', async function(e) {
+    const btn = e.target.closest('.btn-edit');
+    if (!btn) return;
+    const file = btn.dataset.file;
+    btn.textContent = '⏳';
+    try {
+      const res = await fetch('/server/' + SERVER_NAME + '/file/read?filename=' + encodeURIComponent(file));
+      const data = await res.json();
+      if (!data.success) { alert('❌ ' + data.error); btn.textContent = '✏️ EDIT'; return; }
+      window.openEditor(data.filename, data.content);
+    } catch (err) { alert('Load failed: ' + err); }
+    btn.textContent = '✏️ EDIT';
+  });
+
+  document.getElementById('editorClose').addEventListener('click', window.closeEditor);
+
+  document.getElementById('editorSave').addEventListener('click', async function() {
+    if (!currentEditFile || !cmEditor) return;
+    const b = this;
+    b.disabled = true; b.textContent = '⏳...';
+    try {
+      const res = await fetch('/server/' + SERVER_NAME + '/file/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename: currentEditFile, content: cmEditor.getValue() })
+      });
+      const data = await res.json();
+      if (data.success) {
+        b.textContent = '✅ Saved!';
+        setTimeout(() => { b.textContent = '💾 Save'; b.disabled = false; }, 1200);
+      } else {
+        alert('❌ ' + data.error);
+        b.textContent = '💾 Save'; b.disabled = false;
+      }
+    } catch (err) {
+      alert('Save failed: ' + err);
+      b.textContent = '💾 Save'; b.disabled = false;
+    }
+  });
+})();
+
+        // ZX_BACKUP_FEATURE_V1
+        const backupBase = "/server/" + encodeURIComponent({{ server_name|tojson }});
+
+        async function createServerBackup() {
+            const status = document.getElementById("backupStatus");
+            status.textContent = "Creating backup...";
+            try {
+                const r = await fetch(backupBase + "/backup", {method:"POST"});
+                const d = await r.json();
+                status.textContent = d.success ? "✅ Backup created" : "❌ " + d.error;
+                if (d.success) loadServerBackups();
+            } catch(e) { status.textContent = "❌ " + e.message; }
+        }
+
+        async function loadServerBackups() {
+            const status = document.getElementById("backupStatus");
+            const list = document.getElementById("backupList");
+            status.textContent = "Loading...";
+            try {
+                const r = await fetch(backupBase + "/backups");
+                const d = await r.json();
+                if (!d.success) throw new Error(d.error || "Failed");
+                list.replaceChildren();
+                if (!d.backups.length) list.textContent = "No backups found.";
+                d.backups.forEach(item => {
+                    const card = document.createElement("div");
+                    card.style.cssText = "border:1px solid #e5e7eb;border-radius:7px;padding:10px;margin-top:8px;";
+                    const title = document.createElement("div");
+                    title.style.cssText = "font-weight:700;overflow-wrap:anywhere;";
+                    title.textContent = "📦 " + item.filename;
+                    const info = document.createElement("div");
+                    info.style.cssText = "color:#64748b;margin:5px 0 9px;";
+                    info.textContent = item.created + " • " + (item.size/1024).toFixed(1) + " KB";
+                    const link = document.createElement("a");
+                    link.href = backupBase + "/backup/" + encodeURIComponent(item.filename) + "/download";
+                    link.textContent = "⬇ DOWNLOAD";
+                    link.style.cssText = "color:#2563eb;margin-right:16px;text-decoration:none;font-weight:700;";
+                    const btn = document.createElement("button");
+                    btn.className = "btn";
+                    btn.textContent = "♻ RESTORE";
+                    btn.onclick = () => restoreServerBackup(item.filename);
+                    card.append(title, info, link, btn);
+                    list.appendChild(card);
+                });
+                status.textContent = "✅ " + d.backups.length + " backup(s)";
+            } catch(e) { status.textContent = "❌ " + e.message; }
+        }
+
+        async function restoreServerBackup(filename) {
+            if (!confirm("Restore this backup? Current files will first be saved in an automatic safety backup.")) return;
+            const status = document.getElementById("backupStatus");
+            status.textContent = "Restoring...";
+            try {
+                const r = await fetch(backupBase + "/backup/" + encodeURIComponent(filename) + "/restore", {method:"POST"});
+                const d = await r.json();
+                status.textContent = d.success ? "✅ " + d.message : "❌ " + d.error;
+            } catch(e) { status.textContent = "❌ " + e.message; }
+        }
+        // END ZX_BACKUP_FEATURE_V1
+
+    </script>
+
+</body>
+</html>
